@@ -16,23 +16,33 @@ import {
 } from 'lucide-react';
 
 // --- LÓGICA DE GERAÇÃO PIX (PADRÃO BACEN) ---
-// Esta função gera o BR Code sem depender de APIs externas, evitando erros de conexão.
 const generatePixBRCode = (key, amount) => {
-  const valorStr = amount.toFixed(2).replace('.', '.');
-  const payload = [
-    "000201", // Payload Format Indicator
-    "26", `0014br.gov.bcb.pix01${key.length}${key}`, // Merchant Account Info
-    "52040000", // Merchant Category Code
-    "5303986", // Transaction Currency (BRL)
-    `54${valorStr.length}${valorStr}`, // Transaction Amount
-    "5802BR", // Country Code
-    "5914Receita Federal", // Merchant Name
-    "6008Brasilia", // Merchant City
-    "62", "0503000", // Additional Data Field
-    "6304" // CRC16 Placeholder
-  ].join('');
+  const valorStr = amount.toFixed(2);
+  
+  // Montagem do Payload seguindo a especificação EMV Co / BACEN
+  // 00: Payload Format Indicator
+  // 26: Merchant Account Information (PIX)
+  // 52: Merchant Category Code
+  // 53: Transaction Currency
+  // 54: Transaction Amount
+  // 58: Country Code
+  // 59: Merchant Name
+  // 60: Merchant City
+  // 62: Additional Data Field (TXID)
+  // 63: CRC16
 
-  // Cálculo simplificado de CRC16 para fechar o código
+  const guid = '000201';
+  const merchantAccount = `26${String(35 + key.length).padStart(2, '0')}0014br.gov.bcb.pix01${String(key.length).padStart(2, '0')}${key}`;
+  const categoryCode = '52040000';
+  const currency = '5303986';
+  const amountField = `54${String(valorStr.length).padStart(2, '0')}${valorStr}`;
+  const countryCode = '5802BR';
+  const merchantName = `59${String('Receita Federal'.length).padStart(2, '0')}Receita Federal`;
+  const merchantCity = `60${String('Brasilia'.length).padStart(2, '0')}Brasilia`;
+  const additionalData = '620705030000'; // TXID padrão
+
+  const payload = guid + merchantAccount + categoryCode + currency + amountField + countryCode + merchantName + merchantCity + additionalData + '6304';
+
   const crc16 = (data) => {
     let crc = 0xFFFF;
     for (let i = 0; i < data.length; i++) {
