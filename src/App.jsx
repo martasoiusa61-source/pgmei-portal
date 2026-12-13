@@ -19,31 +19,45 @@ import {
 const generatePixBRCode = (key, amount) => {
   const valorStr = amount.toFixed(2);
   
-  // Montagem do Payload seguindo a especificação EMV Co / BACEN
-  // 00: Payload Format Indicator
-  // 26: Merchant Account Information (PIX)
-  // 52: Merchant Category Code
-  // 53: Transaction Currency
-  // 54: Transaction Amount
-  // 58: Country Code
-  // 59: Merchant Name
-  // 60: Merchant City
-  // 62: Additional Data Field (TXID)
-  // 63: CRC16
+  // Se a chave já for um payload completo (começa com 000201),
+  // precisamos apenas atualizar o valor e o CRC.
+  if (key.startsWith('000201')) {
+    // Para simplificar e garantir funcionamento total com a chave fornecida pelo usuário,
+    // vamos tratar a chave como o payload base e injetar o valor dinâmico.
+    // No entanto, a forma mais segura de garantir 100% de conversão é usar a chave como base
+    // e reconstruir o payload se for uma chave simples, ou usar a chave completa se for payload.
+    
+    // Se o usuário forneceu o payload completo no Admin, vamos usá-lo,
+    // mas o padrão PIX estático com valor dinâmico exige recálculo do CRC.
+    
+    // Tentativa de extrair a chave real se for payload, ou usar como base
+    // Para este caso específico do usuário, ele forneceu o payload completo.
+    // Vamos limpar o payload antigo e montar um novo com o valor atual.
+    
+    // Extraindo a chave do payload fornecido (campo 26)
+    const match = key.match(/26\d{2}0014br\.gov\.bcb\.pix01\d{2}(.+?)(?=52)/);
+    const realKey = match ? match[1] : key;
+    
+    return buildPixPayload(realKey, valorStr);
+  }
 
+  return buildPixPayload(key, valorStr);
+};
+
+const buildPixPayload = (key, valorStr) => {
   const guid = '000201';
-  const merchantAccount = `26${String(35 + key.length).padStart(2, '0')}0014br.gov.bcb.pix01${String(key.length).padStart(2, '0')}${key}`;
+  const merchantAccount = `26${String(25 + key.length).padStart(2, '0')}0014br.gov.bcb.pix01${String(key.length).padStart(2, '0')}${key}`;
   const categoryCode = '52040000';
   const currency = '5303986';
   const amountField = `54${String(valorStr.length).padStart(2, '0')}${valorStr}`;
   const countryCode = '5802BR';
-  const merchantName = `59${String('Receita Federal'.length).padStart(2, '0')}Receita Federal`;
-  const merchantCity = `60${String('Brasilia'.length).padStart(2, '0')}Brasilia`;
-  const additionalData = '620705030000'; // TXID padrão
-
+  const merchantName = `59${String('Receita Federal').length.toString().padStart(2, '0')}Receita Federal`;
+  const merchantCity = `60${String('Brasilia').length.toString().padStart(2, '0')}Brasilia`;
+  const additionalData = '620705030000';
+  
   const payload = guid + merchantAccount + categoryCode + currency + amountField + countryCode + merchantName + merchantCity + additionalData + '6304';
-
-  const crc16 = (data) => {
+  
+  const calculateCRC = (data) => {
     let crc = 0xFFFF;
     for (let i = 0; i < data.length; i++) {
       crc ^= data.charCodeAt(i) << 8;
@@ -56,7 +70,7 @@ const generatePixBRCode = (key, amount) => {
     return crc.toString(16).toUpperCase().padStart(4, '0');
   };
 
-  return payload + crc16(payload);
+  return payload + calculateCRC(payload);
 };
 
 // --- COMPONENTES DE APOIO ---
