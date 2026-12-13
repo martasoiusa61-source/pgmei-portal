@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ShieldCheck, 
   LayoutDashboard, 
@@ -13,17 +13,17 @@ import {
 // --- COMPONENTES DE APOIO ---
 
 const Header = ({ onHome }) => (
-  <header className="bg-[#f2f7ed] border-b-2 border-[#b8d090] py-3 px-6 flex flex-col md:flex-row justify-between items-center shadow-sm">
-    <div className="flex items-center gap-4 cursor-pointer" onClick={onHome}>
-      <img src="https://www.gov.br/economia/pt-br/sistema/imagens/logo-pgmei.png" alt="PGMEI" className="h-10 object-contain" onError={(e) => e.target.style.display='none'} />
-      <div className="flex flex-col">
-        <span className="text-green-800 font-bold text-xl leading-tight" style={{fontFamily: 'Arial, sans-serif'}}>PGMEI</span>
-        <span className="text-green-700 font-medium text-xs hidden sm:block">Programa Gerador de DAS do Microempreendedor Individual</span>
+  <header className="bg-[#d4e8b0] border-b border-[#b8d090] py-3 px-4 flex flex-col md:flex-row justify-between items-center">
+    <div className="flex items-center gap-3 cursor-pointer" onClick={onHome}>
+      <div className="bg-white p-1 rounded-sm border border-gray-300">
+        <img src="https://www.gov.br/economia/pt-br/sistema/imagens/logo-pgmei.png" alt="PGMEI" className="h-8" onError={(e) => e.target.style.display='none'} />
+        <span className="text-green-800 font-bold text-xl ml-2" style={{fontFamily: 'Arial, sans-serif'}}>PGMEI</span>
       </div>
+      <span className="text-green-900 font-medium text-sm hidden sm:block">Programa Gerador de DAS do Microempreendedor Individual</span>
     </div>
-    <div className="flex items-center gap-6 text-xs text-green-800 font-semibold mt-3 md:mt-0">
-      <a href="#" className="hover:text-green-600 transition-colors">Ajuda</a>
-      <a href="#" className="hover:text-green-600 transition-colors">Sair</a>
+    <div className="flex items-center gap-4 text-xs text-green-800 font-semibold mt-2 md:mt-0">
+      <a href="#" className="hover:underline">Ajuda</a>
+      <a href="#" className="hover:underline">Sair</a>
     </div>
   </header>
 );
@@ -57,37 +57,37 @@ const Home = ({ onConsult }) => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-120px)] flex items-center justify-center px-4 py-12 bg-gradient-to-b from-[#f8f9f8] to-[#e8ece8]">
-      <div className="bg-white w-full max-w-[500px] shadow-xl border border-gray-200 rounded-sm overflow-hidden">
-        <div className="bg-[#fcfcfc] px-4 py-4 border-b border-gray-200">
-          <h2 className="text-gray-600 font-bold text-sm uppercase tracking-wide">Consulta de Pendências DAS-MEI</h2>
+    <div className="min-h-[calc(100vh-120px)] flex items-center justify-center px-4 py-8 bg-[#f0f0f0]">
+      <div className="bg-white w-full max-w-[500px] shadow-md border border-gray-300">
+        <div className="bg-[#f8f8f8] px-4 py-3 border-b border-gray-300">
+          <h2 className="text-gray-700 font-bold text-sm">Informe o número completo do CNPJ</h2>
         </div>
         
-        <div className="p-8 space-y-8">
-          <div className="space-y-3">
-            <label className="text-sm font-bold text-gray-700 block">CNPJ do Contribuinte:</label>
+        <div className="p-6 space-y-6">
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-gray-800 block">CNPJ completo:</label>
             <input 
               type="text" 
               value={formatCnpj(cnpj)}
               onChange={handleCnpjChange}
               placeholder="00.000.000/0000-00"
-              className="block w-full px-4 py-3 border border-gray-300 rounded-sm text-gray-900 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none font-sans text-lg transition-all"
+              className="block w-full px-3 py-2 border border-gray-400 rounded-sm text-gray-900 focus:border-blue-500 outline-none font-sans text-base"
             />
           </div>
-  
-          <div className="flex flex-col items-start gap-2">
-            <div className="flex items-center gap-2 text-[11px] text-gray-500">
-              <ShieldCheck className="w-4 h-4 text-green-600" />
-              <span className="font-medium">Ambiente seguro e criptografado</span>
+
+          <div className="flex flex-col items-start gap-1">
+            <div className="flex items-center gap-1 text-[10px] text-gray-500">
+              <ShieldCheck className="w-3 h-3" />
+              <span>Protegido por reCAPTCHA</span>
             </div>
-            <a href="#" className="text-[11px] text-blue-600 hover:underline">Termos de uso e Política de Privacidade</a>
+            <a href="#" className="text-[10px] text-blue-600 hover:underline">Privacidade e Termos e condições.</a>
           </div>
-  
+
           <button 
             onClick={() => cnpj.length === 14 ? onConsult(cnpj) : alert('Por favor, digite o CNPJ completo')}
-            className="w-full bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold py-3 px-6 rounded-sm transition-all text-sm shadow-md active:scale-[0.98]"
+            className="bg-[#4CAF50] hover:bg-[#43a047] text-white font-bold py-2 px-6 rounded-sm transition-colors text-sm"
           >
-            Consultar Débitos
+            Continuar
           </button>
         </div>
       </div>
@@ -146,48 +146,48 @@ const Results = ({ cnpj, onPay, onBack }) => {
           </div>
         </div>
 
-        <div className="bg-white border border-gray-300 shadow-sm overflow-hidden rounded-sm">
-          <div className="bg-[#f9f9f9] px-4 py-3 border-b border-gray-300 font-bold text-sm text-gray-700">
+        <div className="bg-white border border-gray-300 overflow-hidden">
+          <div className="bg-[#f8f8f8] px-4 py-2 border-b border-gray-300 font-bold text-sm text-gray-700">
             Selecione as guias para regularização
           </div>
           <table className="w-full text-left border-collapse">
-            <thead className="bg-gray-50 text-gray-500 text-[11px] uppercase font-bold border-b border-gray-300">
+            <thead className="bg-gray-100 text-gray-600 text-xs uppercase font-bold border-b border-gray-300">
               <tr>
-                <th className="px-4 py-3 border-r border-gray-300 text-center w-20">Selecionar</th>
-                <th className="px-4 py-3 border-r border-gray-300">Período de Apuração</th>
-                <th className="px-4 py-3 border-r border-gray-300">Valor Principal</th>
-                <th className="px-4 py-3">Situação</th>
+                <th className="px-4 py-2 border-r border-gray-300 text-center">Selecionar</th>
+                <th className="px-4 py-2 border-r border-gray-300">Período de Apuração</th>
+                <th className="px-4 py-2 border-r border-gray-300">Valor Principal</th>
+                <th className="px-4 py-2">Situação</th>
               </tr>
             </thead>
             <tbody className="text-sm text-gray-700">
               {allDebts.map(debt => (
-                <tr key={debt.id} className={`border-b border-gray-100 ${selectedDebts.includes(debt.id) ? 'bg-green-50' : 'hover:bg-gray-50 transition-colors'}`}>
-                  <td className="px-4 py-3 border-r border-gray-100 text-center">
+                <tr key={debt.id} className={`border-b border-gray-200 ${selectedDebts.includes(debt.id) ? 'bg-blue-50' : 'hover:bg-gray-50'}`}>
+                  <td className="px-4 py-2 border-r border-gray-300 text-center">
                     <input 
                       type="checkbox" 
-                      className="w-4 h-4 cursor-pointer accent-green-600" 
+                      className="w-4 h-4 cursor-pointer" 
                       onChange={() => toggleDebt(debt.id)}
                       checked={selectedDebts.includes(debt.id)}
                     />
                   </td>
-                  <td className="px-4 py-3 border-r border-gray-100 font-medium">{debt.month}</td>
-                  <td className="px-4 py-3 border-r border-gray-100 font-bold">R$ {debt.value.toFixed(2)}</td>
-                  <td className="px-4 py-3">
-                    <span className="text-red-600 font-bold text-xs bg-red-50 px-2 py-1 rounded-full border border-red-100">{debt.status}</span>
+                  <td className="px-4 py-2 border-r border-gray-300">{debt.month}</td>
+                  <td className="px-4 py-2 border-r border-gray-300 font-medium">R$ {debt.value.toFixed(2)}</td>
+                  <td className="px-4 py-2">
+                    <span className="text-red-600 font-bold text-xs">{debt.status}</span>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div className="p-6 bg-gray-50 border-t border-gray-300 flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div className="p-4 bg-gray-50 border-t border-gray-300 flex justify-between items-center">
             <div className="text-left">
-              <span className="text-xs text-gray-500 block uppercase font-bold">Total a Regularizar</span>
-              <span className="text-3xl font-black text-gray-900">R$ {totalSelected.toFixed(2)}</span>
+              <span className="text-xs text-gray-500 block">Total Selecionado</span>
+              <span className="text-2xl font-bold text-gray-900">R$ {totalSelected.toFixed(2)}</span>
             </div>
             <button 
               disabled={selectedDebts.length === 0}
               onClick={() => onPay(totalSelected)}
-              className={`font-bold px-8 py-3 rounded-sm text-sm transition-all shadow-sm ${selectedDebts.length > 0 ? 'bg-[#2e7d32] hover:bg-[#1b5e20] text-white' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}
+              className={`font-bold px-6 py-2 rounded-sm text-sm transition-colors ${selectedDebts.length > 0 ? 'bg-[#4CAF50] hover:bg-[#43a047] text-white' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}
             >
               Gerar Guia de Pagamento (DAS)
             </button>
@@ -242,12 +242,10 @@ const Checkout = ({ total, onComplete, onBack }) => {
             </div>
 
             <div className="flex flex-col items-center gap-3 py-4 border-t border-gray-100">
-              <div className="p-4 border-2 border-dashed border-gray-300 bg-white flex flex-col items-center gap-3">
-                <div className="bg-white p-2 shadow-inner">
-                  <QrCode className="w-48 h-48 text-gray-900" />
-                </div>
-                <p className="text-[11px] text-gray-500 font-medium text-center">Aponte a câmera do seu banco para o QR Code acima<br/>ou utilize o código Copia e Cola</p>
+              <div className="p-2 border border-gray-300 bg-white">
+                <QrCode className="w-40 h-40 text-gray-800" />
               </div>
+              <p className="text-[10px] text-gray-500 italic">Acesse o aplicativo do seu banco e escaneie o código acima</p>
             </div>
 
             <button 
@@ -317,6 +315,14 @@ export default function App() {
   const [cnpj, setCnpj] = useState('');
   const [totalDebt, setTotalDebt] = useState(0);
 
+  // Lógica de acesso secreto via URL (/admin)
+  useEffect(() => {
+    const path = window.location.pathname;
+    if (path === '/admin') {
+      setView('admin');
+    }
+  }, []);
+
   const handleConsult = (val) => {
     setCnpj(val);
     setView('results');
@@ -339,14 +345,6 @@ export default function App() {
       </main>
 
       <Footer />
-
-      {view !== 'admin' && (
-        <button 
-          onClick={() => setView('admin')}
-          className="fixed bottom-4 right-4 w-1 h-1 bg-transparent hover:bg-gray-200 rounded-full transition-colors"
-          title="Admin"
-        />
-      )}
     </div>
   );
 }
