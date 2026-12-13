@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { QRCodeCanvas } from 'qrcode.react'; // Biblioteca profissional de QR Code
 import { 
   ShieldCheck, 
   LayoutDashboard, 
@@ -7,11 +8,10 @@ import {
   CheckCircle2, 
   AlertCircle, 
   Copy, 
-  QrCode, 
   Settings, 
   Save, 
   Activity,
-  DollarSign
+  DollarSign 
 } from 'lucide-react';
 
 // --- COMPONENTES DE APOIO ---
@@ -202,9 +202,7 @@ const Results = ({ cnpj, onPay, onBack }) => {
 
 const Checkout = ({ total, onComplete, onBack }) => {
   const [copied, setCopied] = useState(false);
-  
-  // Busca a chave PIX salva no localStorage pelo Admin
-  const pixKey = localStorage.getItem('pix_key') || "Chave não configurada no Admin";
+  const pixKey = localStorage.getItem('pix_key') || "Chave não configurada";
 
   const copyPix = () => {
     navigator.clipboard.writeText(pixKey);
@@ -228,7 +226,7 @@ const Checkout = ({ total, onComplete, onBack }) => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-700 block">Chave PIX para Pagamento:</label>
+              <label className="text-xs font-bold text-gray-700 block">Código Copia e Cola:</label>
               <div className="flex gap-2">
                 <input 
                   readOnly 
@@ -237,7 +235,7 @@ const Checkout = ({ total, onComplete, onBack }) => {
                 />
                 <button 
                   onClick={copyPix}
-                  className="bg-gray-200 hover:bg-gray-300 border border-gray-400 px-3 py-1 rounded-sm text-xs font-bold flex items-center gap-1"
+                  className="bg-gray-200 hover:bg-gray-300 border border-gray-400 px-3 py-1 rounded-sm text-xs font-bold flex items-center gap-1 transition-all active:scale-95"
                 >
                   {copied ? <CheckCircle2 className="w-3 h-3 text-green-600" /> : <Copy className="w-3 h-3" />}
                   {copied ? 'Ok' : 'Copiar'}
@@ -245,16 +243,25 @@ const Checkout = ({ total, onComplete, onBack }) => {
               </div>
             </div>
 
-            <div className="flex flex-col items-center gap-3 py-4 border-t border-gray-100">
-              <div className="p-2 border border-gray-300 bg-white">
-                <QrCode className="w-40 h-40 text-gray-800" />
+            <div className="flex flex-col items-center gap-4 py-6 border-t border-gray-100">
+              <div className="p-4 border-2 border-gray-200 bg-white rounded-lg shadow-inner">
+                {/* GERAÇÃO REAL DO QR CODE */}
+                <QRCodeCanvas 
+                  value={pixKey} 
+                  size={200} 
+                  level="H" 
+                  includeMargin={true}
+                />
               </div>
-              <p className="text-[10px] text-gray-500 italic">Acesse o aplicativo do seu banco e escaneie o código acima</p>
+              <p className="text-[11px] text-gray-500 italic text-center">
+                Acesse o aplicativo do seu banco e escaneie o código acima <br />
+                ou utilize a chave de pagamento "Copia e Cola".
+              </p>
             </div>
 
             <button 
               onClick={onComplete}
-              className="w-full bg-gray-800 hover:bg-black text-white font-bold py-2 rounded-sm text-sm transition-colors"
+              className="w-full bg-gray-800 hover:bg-black text-white font-bold py-3 rounded-sm text-sm transition-colors shadow-md"
             >
               Confirmar Pagamento Realizado
             </button>
@@ -287,7 +294,6 @@ const AdminPanel = () => {
           </button>
         </div>
 
-        {/* Cards de Métricas */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-white p-4 border border-gray-300 shadow-sm space-y-1">
             <p className="text-gray-500 text-xs flex items-center gap-1"><Activity className="w-3 h-3"/> Consultas Hoje</p>
@@ -304,7 +310,6 @@ const AdminPanel = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Configurações de Pagamento */}
           <div className="lg:col-span-1 bg-white border border-gray-300 shadow-sm rounded-sm overflow-hidden">
             <div className="p-3 bg-gray-100 border-b border-gray-300 font-bold text-xs text-gray-700 flex items-center gap-2">
               <Settings className="w-3 h-3" /> Configurações de Cobrança
@@ -319,7 +324,7 @@ const AdminPanel = () => {
                   placeholder="Digite sua chave PIX aqui..."
                   className="w-full p-2 border border-gray-300 rounded-sm text-sm outline-none focus:border-green-500"
                 />
-                <p className="text-[10px] text-gray-400 italic">Esta chave será exibida automaticamente no checkout para o cliente.</p>
+                <p className="text-[10px] text-gray-400 italic">Esta chave será convertida em QR Code no checkout.</p>
               </div>
               <button 
                 onClick={handleSavePix}
@@ -330,7 +335,6 @@ const AdminPanel = () => {
             </div>
           </div>
 
-          {/* Logs em Tempo Real */}
           <div className="lg:col-span-2 bg-white border border-gray-300 shadow-sm rounded-sm overflow-hidden">
             <div className="p-3 bg-gray-100 border-b border-gray-300 font-bold text-xs text-gray-700 flex items-center gap-2">
               <Activity className="w-3 h-3" /> Monitoramento de Consultas (Tempo Real)
