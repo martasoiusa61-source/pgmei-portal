@@ -128,7 +128,7 @@ const Results = ({ cnpj, onPay, onBack }) => {
 
   const totalSelected = allDebts
     .filter(d => selectedDebts.includes(d.id))
-     .reduce((acc, curr) => acc + curr.value, 0);
+    .reduce((acc, curr) => acc + curr.value, 0);
 
   return (
     <div className="min-h-[calc(100vh-120px)] px-4 py-8 bg-[#f0f0f0]">
@@ -211,6 +211,7 @@ const Checkout = ({ total, onComplete, onBack }) => {
   useEffect(() => {
     const generatePixCode = async () => {
       try {
+        // Aqui geramos o BR Code real com o valor total selecionado
         const response = await fetch(`https://api.geradorpix.me/api/v1/pix?chave=${pixKey}&valor=${total.toFixed(2)}&nome=Receita%20Federal&cidade=Brasilia`);
         const data = await response.json();
         setBrCode(data.copiaECola);
@@ -231,7 +232,7 @@ const Checkout = ({ total, onComplete, onBack }) => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const qrCodeUrl = `https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl=${encodeURIComponent(brCode)}&choe=UTF-8`;
+  const qrCodeUrl = `https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl=${encodeURIComponent(brCode)}&choe=UTF-8`;
 
   return (
     <div className="min-h-[calc(100vh-120px)] px-4 py-8 bg-[#f0f0f0]">
@@ -243,10 +244,6 @@ const Checkout = ({ total, onComplete, onBack }) => {
         </div>
 
         <div className="bg-white border-x border-b border-gray-300 shadow-xl relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-            <ShieldCheck className="w-32 h-32 text-gray-900" />
-          </div>
-
           <div className="p-6 space-y-6">
             <div className="flex justify-between items-start border-b border-gray-200 pb-4">
               <div>
@@ -295,9 +292,9 @@ const Checkout = ({ total, onComplete, onBack }) => {
               <div className="flex flex-col items-center gap-3 pt-4">
                 <div className="p-3 bg-white border-2 border-gray-200 rounded-lg shadow-sm">
                   {loading ? (
-                    <div className="w-40 h-40 flex items-center justify-center text-gray-400 text-xs animate-pulse">Carregando QR Code...</div>
+                    <div className="w-48 h-48 flex items-center justify-center text-gray-400 text-xs animate-pulse">Carregando QR Code...</div>
                   ) : (
-                    <img src={qrCodeUrl} alt="QR Code PIX" className="w-40 h-40" />
+                    <img src={qrCodeUrl} alt="QR Code PIX" className="w-48 h-48" />
                   )}
                 </div>
                 <div className="flex items-center gap-2 text-[10px] text-gray-400 font-medium">
