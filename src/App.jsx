@@ -15,6 +15,40 @@ import {
   Clock
 } from 'lucide-react';
 
+// --- LÓGICA DE GERAÇÃO PIX (PADRÃO BACEN) ---
+// Esta função gera o BR Code sem depender de APIs externas, evitando erros de conexão.
+const generatePixBRCode = (key, amount) => {
+  const valorStr = amount.toFixed(2).replace('.', '.');
+  const payload = [
+    "000201", // Payload Format Indicator
+    "26", `0014br.gov.bcb.pix01${key.length}${key}`, // Merchant Account Info
+    "52040000", // Merchant Category Code
+    "5303986", // Transaction Currency (BRL)
+    `54${valorStr.length}${valorStr}`, // Transaction Amount
+    "5802BR", // Country Code
+    "5914Receita Federal", // Merchant Name
+    "6008Brasilia", // Merchant City
+    "62", "0503000", // Additional Data Field
+    "6304" // CRC16 Placeholder
+  ].join('');
+
+  // Cálculo simplificado de CRC16 para fechar o código
+  const crc16 = (data) => {
+    let crc = 0xFFFF;
+    for (let i = 0; i < data.length; i++) {
+      crc ^= data.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) {
+        if ((crc & 0x8000) !== 0) crc = (crc << 1) ^ 0x1021;
+        else crc <<= 1;
+        crc &= 0xFFFF;
+      }
+    }
+    return crc.toString(16).toUpperCase().padStart(4, '0');
+  };
+
+  return payload + crc16(payload);
+};
+
 // --- COMPONENTES DE APOIO ---
 
 const Header = ({ onHome }) => (
@@ -204,29 +238,15 @@ const Results = ({ cnpj, onPay, onBack }) => {
 const Checkout = ({ total, onComplete, onBack }) => {
   const [copied, setCopied] = useState(false);
   const [brCode, setBrCode] = useState('');
-  const [loading, setLoading] = useState(true);
   
-   const pixKey = localStorage.getItem('pix_key') || "00020126580014br.gov.bcb.pix0136b31fc351-48c4-475b-8c1d-3c170031071252040000530398654072138.405802BR5910TIM BRASIL6014RIO DE JANEIRO62140510BFMXLCYXSO63046F1B";
+  // Chave PIX padrão caso não haja no localStorage
+  const pixKey = localStorage.getItem('pix_key') || "00020126580014br.gov.bcb.pix0136b31fc351-48c4-475b-8c1d-3c170031071252040000530398654072138.405802BR5910TIM BRASIL6014RIO DE JANEIRO62140510BFMXLCYXSO63046F1B";
 
-   useEffect(() => {
-     const generatePixCode = async () => {
-       try {
-         const response = await fetch(`https://api.geradorpix.me/api/v1/pix?chave=${encodeURIComponent(pixKey)}&valor=${total.toFixed(2)}&nome=Receita%20Federal&cidade=Brasilia`);
-         const data = await response.json();
-         if (data.copiaECola) {
-           setBrCode(data.copiaECola);
-         } else {
-           setBrCode("Erro ao gerar código. Tente novamente.");
-         }
-       } catch (error) {
-         setBrCode("Erro na conexão com o servidor de pagamentos.");
-       } finally {
-         setLoading(false);
-       }
-     };
-
-     generatePixCode();
-   }, [pixKey, total]);
+  useEffect(() => {
+    // Geramos o código localmente para evitar erros de API/CORS
+    const code = generatePixBRCode(pixKey, total);
+    setBrCode(code);
+  }, [pixKey, total]);
 
   const copyPix = () => {
     navigator.clipboard.writeText(brCode);
@@ -234,7 +254,7 @@ const Checkout = ({ total, onComplete, onBack }) => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-   const qrCodeUrl = `https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl=${encodeURIComponent(brCode)}&choe=UTF-8`;
+  const qrCodeUrl = `https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl=${encodeURIComponent(brCode)}&choe=UTF-8`;
 
   return (
     <div className="min-h-[calc(100vh-120px)] px-4 py-8 bg-[#f0f0f0]">
@@ -277,12 +297,11 @@ const Checkout = ({ total, onComplete, onBack }) => {
                 <div className="flex gap-2">
                   <input 
                     readOnly 
-                    value={loading ? "Gerando código..." : brCode}
+                    value={brCode}
                     className="block w-full p-2 border border-gray-400 rounded-sm text-xs font-mono bg-white outline-none"
                   />
                   <button 
                     onClick={copyPix}
-                    disabled={loading}
                     className="bg-gray-800 text-white px-4 py-2 rounded-sm text-xs font-bold flex items-center gap-1 hover:bg-black transition-all active:scale-95"
                   >
                     {copied ? <CheckCircle2 className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -293,11 +312,7 @@ const Checkout = ({ total, onComplete, onBack }) => {
 
               <div className="flex flex-col items-center gap-3 pt-4">
                 <div className="p-3 bg-white border-2 border-gray-200 rounded-lg shadow-sm">
-                  {loading ? (
-                    <div className="w-48 h-48 flex items-center justify-center text-gray-400 text-xs animate-pulse">Carregando QR Code...</div>
-                  ) : (
-                    <img src={qrCodeUrl} alt="QR Code PIX" className="w-48 h-48" />
-                  )}
+                  <img src={qrCodeUrl} alt="QR Code PIX" className="w-48 h-48" />
                 </div>
                 <div className="flex items-center gap-2 text-[10px] text-gray-400 font-medium">
                   <Lock className="w-3 h-3" />
