@@ -346,9 +346,3 @@ return (
 </div>
 );
 }
-``````jsx
-// O código acima já está completo e finalizado.
-// Basta salvar no GitHub e fazer o deploy na Render.
-``````jsx
-// Lembre-se de salvar as alterações no GitHub e realizar o "Clear Cache & Deploy Site" na Render.
-// Para acessar o painel agora, use o link: https://pgmei-portaal.onrender.com/?admin=true
