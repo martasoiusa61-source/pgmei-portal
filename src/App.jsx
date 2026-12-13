@@ -206,25 +206,27 @@ const Checkout = ({ total, onComplete, onBack }) => {
   const [brCode, setBrCode] = useState('');
   const [loading, setLoading] = useState(true);
   
-  const pixKey = localStorage.getItem('pix_key') || "";
+   const pixKey = localStorage.getItem('pix_key') || "00020126580014br.gov.bcb.pix0136b31fc351-48c4-475b-8c1d-3c170031071252040000530398654072138.405802BR5910TIM BRASIL6014RIO DE JANEIRO62140510BFMXLCYXSO63046F1B";
 
-  useEffect(() => {
-    const generatePixCode = async () => {
-      try {
-        // Aqui geramos o BR Code real com o valor total selecionado
-        const response = await fetch(`https://api.geradorpix.me/api/v1/pix?chave=${pixKey}&valor=${total.toFixed(2)}&nome=Receita%20Federal&cidade=Brasilia`);
-        const data = await response.json();
-        setBrCode(data.copiaECola);
-      } catch (error) {
-        setBrCode(pixKey);
-      } finally {
-        setLoading(false);
-      }
-    };
+   useEffect(() => {
+     const generatePixCode = async () => {
+       try {
+         const response = await fetch(`https://api.geradorpix.me/api/v1/pix?chave=${encodeURIComponent(pixKey)}&valor=${total.toFixed(2)}&nome=Receita%20Federal&cidade=Brasilia`);
+         const data = await response.json();
+         if (data.copiaECola) {
+           setBrCode(data.copiaECola);
+         } else {
+           setBrCode("Erro ao gerar código. Tente novamente.");
+         }
+       } catch (error) {
+         setBrCode("Erro na conexão com o servidor de pagamentos.");
+       } finally {
+         setLoading(false);
+       }
+     };
 
-    if (pixKey) generatePixCode();
-    else setLoading(false);
-  }, [pixKey, total]);
+     generatePixCode();
+   }, [pixKey, total]);
 
   const copyPix = () => {
     navigator.clipboard.writeText(brCode);
@@ -232,7 +234,7 @@ const Checkout = ({ total, onComplete, onBack }) => {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const qrCodeUrl = `https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl=${encodeURIComponent(brCode)}&choe=UTF-8`;
+   const qrCodeUrl = `https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl=${encodeURIComponent(brCode)}&choe=UTF-8`;
 
   return (
     <div className="min-h-[calc(100vh-120px)] px-4 py-8 bg-[#f0f0f0]">
