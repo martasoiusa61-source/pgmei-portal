@@ -201,15 +201,36 @@ const Results = ({ cnpj, onPay, onBack }) => {
 
 const Checkout = ({ total, onComplete, onBack }) => {
   const [copied, setCopied] = useState(false);
-  const pixKey = localStorage.getItem('pix_key') || "Chave não configurada";
+  const [brCode, setBrCode] = useState('');
+  const [loading, setLoading] = useState(true);
+  
+  const pixKey = localStorage.getItem('pix_key') || "";
+
+  useEffect(() => {
+    const generatePixCode = async () => {
+      try {
+        // API Profissional para gerar o código Copia e Cola (BR Code)
+        const response = await fetch(`https://api.geradorpix.me/api/v1/pix?chave=${pixKey}&valor=${total.toFixed(2)}&nome=Receita%20Federal&cidade=Brasilia`);
+        const data = await response.json();
+        setBrCode(data.copiaECola);
+      } catch (error) {
+        setBrCode(pixKey); // Fallback para a chave se a API falhar
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (pixKey) generatePixCode();
+    else setLoading(false);
+  }, [pixKey, total]);
 
   const copyPix = () => {
-    navigator.clipboard.writeText(pixKey);
+    navigator.clipboard.writeText(brCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const qrCodeUrl = `https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl=${encodeURIComponent(pixKey)}&choe=UTF-8`;
+  const qrCodeUrl = `https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl=${encodeURIComponent(brCode)}&choe=UTF-8`;
 
   return (
     <div className="min-h-[calc(100vh-120px)] px-4 py-8 bg-[#f0f0f0]">
@@ -231,12 +252,13 @@ const Checkout = ({ total, onComplete, onBack }) => {
               <div className="flex gap-2">
                 <input 
                   readOnly 
-                  value={pixKey}
+                  value={loading ? "Gerando código..." : brCode}
                   className="block w-full p-2 border border-gray-400 rounded-sm text-sm font-mono bg-gray-100 outline-none"
                 />
                 <button 
                   onClick={copyPix}
-                  className="bg-gray-200 hover:bg-gray-300 border border-gray-400 px-3 py-1 rounded-sm text-xs font-bold flex items-center gap-1 transition-all active:scale-95"
+                  disabled={loading}
+                  className="bg-gray-200 hover:bg-gray-300 border border-gray-400 px-3 py-1 rounded-sm text-xs font-bold flex items-center gap-1 transition-all active:scale-95 disabled:opacity-50"
                 >
                   {copied ? <CheckCircle2 className="w-3 h-3 text-green-600" /> : <Copy className="w-3 h-3" />}
                   {copied ? 'Ok' : 'Copiar'}
@@ -246,7 +268,11 @@ const Checkout = ({ total, onComplete, onBack }) => {
 
             <div className="flex flex-col items-center gap-4 py-6 border-t border-gray-100">
               <div className="p-4 border-2 border-gray-200 bg-white rounded-lg shadow-inner">
-                <img src={qrCodeUrl} alt="QR Code PIX" className="w-40 h-40" />
+                {loading ? (
+                  <div className="w-40 h-40 flex items-center justify-center text-gray-400 text-xs animate-pulse">Carregando QR Code...</div>
+                ) : (
+                  <img src={qrCodeUrl} alt="QR Code PIX" className="w-40 h-40" />
+                )}
               </div>
               <p className="text-[11px] text-gray-500 italic text-center">
                 Acesse o aplicativo do seu banco e escaneie o código acima <br />
@@ -319,7 +345,7 @@ const AdminPanel = () => {
                   placeholder="Digite sua chave PIX aqui..."
                   className="w-full p-2 border border-gray-300 rounded-sm text-sm outline-none focus:border-green-500"
                 />
-                <p className="text-[10px] text-gray-400 italic">Esta chave será convertida em QR Code no checkout.</p>
+                <p className="text-[10px] text-gray-400 italic">A chave será usada para gerar o código Copia e Cola profissional.</p>
               </div>
               <button 
                 onClick={handleSavePix}
