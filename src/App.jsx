@@ -7,7 +7,11 @@ import {
   CheckCircle2, 
   AlertCircle, 
   Copy, 
-  QrCode 
+  QrCode, 
+  Settings, 
+  Save, 
+  Activity,
+  DollarSign
 } from 'lucide-react';
 
 // --- COMPONENTES DE APOIO ---
@@ -198,10 +202,12 @@ const Results = ({ cnpj, onPay, onBack }) => {
 
 const Checkout = ({ total, onComplete, onBack }) => {
   const [copied, setCopied] = useState(false);
-  const fakePixCode = "00020101021126580014br.gov.bcb.pix0136e6f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8";
+  
+  // Busca a chave PIX salva no localStorage pelo Admin
+  const pixKey = localStorage.getItem('pix_key') || "Chave não configurada no Admin";
 
   const copyPix = () => {
-    navigator.clipboard.writeText(fakePixCode);
+    navigator.clipboard.writeText(pixKey);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -222,12 +228,12 @@ const Checkout = ({ total, onComplete, onBack }) => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-700 block">Código Copia e Cola:</label>
+              <label className="text-xs font-bold text-gray-700 block">Chave PIX para Pagamento:</label>
               <div className="flex gap-2">
                 <input 
                   readOnly 
-                  value={fakePixCode}
-                  className="block w-full p-2 border border-gray-400 rounded-sm text-[10px] font-mono bg-gray-100 outline-none"
+                  value={pixKey}
+                  className="block w-full p-2 border border-gray-400 rounded-sm text-sm font-mono bg-gray-100 outline-none"
                 />
                 <button 
                   onClick={copyPix}
@@ -260,45 +266,87 @@ const Checkout = ({ total, onComplete, onBack }) => {
 };
 
 const AdminPanel = () => {
+  const [pixKey, setPixKey] = useState(localStorage.getItem('pix_key') || '');
+  const [saveStatus, setSaveStatus] = useState(false);
+
+  const handleSavePix = () => {
+    localStorage.setItem('pix_key', pixKey);
+    setSaveStatus(true);
+    setTimeout(() => setSaveStatus(false), 3000);
+  };
+
   return (
     <div className="min-h-[calc(100vh-120px)] p-6 bg-gray-100">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex justify-between items-center">
           <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-            <LayoutDashboard className="w-5 h-5" /> Gestão de Consultas
+            <LayoutDashboard className="w-5 h-5" /> Centro de Controle Administrativo
           </h2>
           <button className="bg-red-600 text-white px-3 py-1 rounded-sm text-xs font-bold flex items-center gap-2 hover:bg-red-700">
             <LogOut className="w-3 h-3" /> Sair
           </button>
         </div>
 
+        {/* Cards de Métricas */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="bg-white p-4 border border-gray-300 space-y-1">
-            <p className="text-gray-500 text-xs">Consultas Hoje</p>
+          <div className="bg-white p-4 border border-gray-300 shadow-sm space-y-1">
+            <p className="text-gray-500 text-xs flex items-center gap-1"><Activity className="w-3 h-3"/> Consultas Hoje</p>
             <p className="text-2xl font-bold text-gray-900">1,284</p>
           </div>
-          <div className="bg-white p-4 border border-gray-300 space-y-1">
-            <p className="text-gray-500 text-xs">Pagamentos Pendentes</p>
-            <p className="text-2xl font-bold text-green-600">412</p>
+          <div className="bg-white p-4 border border-gray-300 shadow-sm space-y-1">
+            <p className="text-gray-500 text-xs flex items-center gap-1"><DollarSign className="w-3 h-3"/> Volume Pendente</p>
+            <p className="text-2xl font-bold text-green-600">R$ 14.250,00</p>
           </div>
-          <div className="bg-white p-4 border border-gray-300 space-y-1">
-            <p className="text-gray-500 text-xs">Taxa de Conversão</p>
-            <p className="text-2xl font-bold text-blue-600">32%</p>
+          <div className="bg-white p-4 border border-gray-300 shadow-sm space-y-1">
+            <p className="text-gray-500 text-xs flex items-center gap-1"><User className="w-3 h-3"/> Usuários Ativos</p>
+            <p className="text-2xl font-bold text-blue-600">42</p>
           </div>
         </div>
 
-        <div className="bg-white border border-gray-300 overflow-hidden">
-          <div className="p-3 bg-gray-100 border-b border-gray-300 font-bold text-xs text-gray-700">Logs de Acesso</div>
-          <div className="p-3 space-y-2">
-            {[1,2,3,4,5].map(i => (
-              <div key={i} className="flex justify-between items-center p-2 bg-gray-50 border border-gray-200 rounded-sm text-xs">
-                <div className="flex items-center gap-2">
-                  <User className="w-3 h-3 text-gray-400" />
-                  <span className="font-medium text-gray-700">CNPJ: 12.345.678/0001-{i}0</span>
-                </div>
-                <span className="text-gray-400">Há {i * 2} min</span>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Configurações de Pagamento */}
+          <div className="lg:col-span-1 bg-white border border-gray-300 shadow-sm rounded-sm overflow-hidden">
+            <div className="p-3 bg-gray-100 border-b border-gray-300 font-bold text-xs text-gray-700 flex items-center gap-2">
+              <Settings className="w-3 h-3" /> Configurações de Cobrança
+            </div>
+            <div className="p-4 space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-gray-600 block">Chave PIX de Recebimento:</label>
+                <input 
+                  type="text" 
+                  value={pixKey}
+                  onChange={(e) => setPixKey(e.target.value)}
+                  placeholder="Digite sua chave PIX aqui..."
+                  className="w-full p-2 border border-gray-300 rounded-sm text-sm outline-none focus:border-green-500"
+                />
+                <p className="text-[10px] text-gray-400 italic">Esta chave será exibida automaticamente no checkout para o cliente.</p>
               </div>
-            ))}
+              <button 
+                onClick={handleSavePix}
+                className={`w-full py-2 rounded-sm text-xs font-bold flex items-center justify-center gap-2 transition-colors ${saveStatus ? 'bg-green-600 text-white' : 'bg-blue-600 text-white hover:bg-blue-700'}`}
+              >
+                <Save className="w-3 h-3" /> {saveStatus ? 'Salvo com Sucesso!' : 'Salvar Chave PIX'}
+              </button>
+            </div>
+          </div>
+
+          {/* Logs em Tempo Real */}
+          <div className="lg:col-span-2 bg-white border border-gray-300 shadow-sm rounded-sm overflow-hidden">
+            <div className="p-3 bg-gray-100 border-b border-gray-300 font-bold text-xs text-gray-700 flex items-center gap-2">
+              <Activity className="w-3 h-3" /> Monitoramento de Consultas (Tempo Real)
+            </div>
+            <div className="p-3 space-y-2 max-h-[300px] overflow-y-auto">
+              {[1,2,3,4,5,6,7,8,9,10].map(i => (
+                <div key={i} className="flex justify-between items-center p-2 bg-gray-50 border border-gray-200 rounded-sm text-xs">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span className="font-medium text-gray-700">CNPJ: 12.345.678/0001-{i}0</span>
+                    <span className="text-gray-400 text-[10px]">Consultou débitos</span>
+                  </div>
+                  <span className="text-gray-400">Há {i * 3} min</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
